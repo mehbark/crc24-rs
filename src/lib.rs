@@ -8,7 +8,7 @@ const INIT: u32 = 0xB7_04_CE;
 include! { concat!(env!("OUT_DIR"), "/table.inc") }
 
 /// CRC-24 hasher based on IETF RFC2440 specification.
-#[derive(Copy,Clone,PartialEq,Eq)]
+#[derive(Copy, Clone, PartialEq, Eq)]
 pub struct Crc24Hasher {
     state: u32,
 }
@@ -17,7 +17,9 @@ impl Crc24Hasher {
     /// Creates a new CRC-24 hasher initialized with the given state.
     #[must_use]
     pub fn init(v: u32) -> Crc24Hasher {
-        Crc24Hasher { state: v & 0xFF_FF_FF }
+        Crc24Hasher {
+            state: v & 0xFF_FF_FF,
+        }
     }
     /// Creates a new CRC-24 hasher initialized with a nonzero state
     /// specified in RFC2440.
@@ -37,13 +39,13 @@ impl Default for Crc24Hasher {
 
 impl Hasher for Crc24Hasher {
     fn finish(&self) -> u64 {
-        self.state as u64
+        u64::from(self.state)
     }
 
     fn write(&mut self, msg: &[u8]) {
         let mut s = self.state;
-        for &octet in msg.iter() {
-            let index = ((octet as u32) ^ (s >> 16)) & 0xFF;
+        for &octet in msg {
+            let index = (u32::from(octet) ^ (s >> 16)) & 0xFF;
             s = (s << 8) ^ CRC24_TABLE[index as usize];
         }
         self.state = s & 0xFF_FF_FF;
@@ -54,21 +56,21 @@ impl Hasher for Crc24Hasher {
 /// (without including the length as part of the data)
 #[must_use]
 pub fn hash_raw(octets: &[u8]) -> u32 {
-    let mut h: Crc24Hasher = Default::default();
+    let mut h = Crc24Hasher::default();
     h.write(octets);
     h.finish() as u32
 }
 
 #[cfg(test)]
 mod tests {
-    const CRC24_INIT: u32 = 0x__b7_04_ce;
+    const CRC24_INIT: u32 = 0x0_b7_04_ce;
     const CRC24_POLY: u32 = 0x1_86_4c_fb; // including x^24
 
     // directly translated from RFC2440 section 6.1.
     fn crc_octets(octets: &[u8]) -> u32 {
         let mut crc = CRC24_INIT;
-        for &octet in octets.iter() {
-            crc ^= (octet as u32) << 16;
+        for &octet in octets {
+            crc ^= u32::from(octet) << 16;
             for _ in 0..8 {
                 crc <<= 1;
                 if (crc & 0x1_00_00_00) != 0 {
