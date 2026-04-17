@@ -15,11 +15,13 @@ pub struct Crc24Hasher {
 
 impl Crc24Hasher {
     /// Creates a new CRC-24 hasher initialized with the given state.
+    #[must_use]
     pub fn init(v: u32) -> Crc24Hasher {
         Crc24Hasher { state: v & 0xFF_FF_FF }
     }
     /// Creates a new CRC-24 hasher initialized with a nonzero state
     /// specified in RFC2440.
+    #[must_use]
     pub fn new() -> Crc24Hasher {
         Crc24Hasher { state: INIT }
     }
@@ -50,6 +52,7 @@ impl Hasher for Crc24Hasher {
 
 /// Computes hash of the raw bytes using CRC-24
 /// (without including the length as part of the data)
+#[must_use]
 pub fn hash_raw(octets: &[u8]) -> u32 {
     let mut h: Crc24Hasher = Default::default();
     h.write(octets);
